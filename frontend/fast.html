@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fast TitoBot v3.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 900px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            height: 85vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .header h1 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .status {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .domain-bar {
+            padding: 15px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .domain-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .domain-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .init-btn {
+            padding: 8px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .init-btn:hover {
+            background: #5a67d8;
+        }
+        
+        .init-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+        
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.user {
+            text-align: right;
+        }
+        
+        .message-content {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+        
+        .message.user .message-content {
+            background: #667eea;
+            color: white;
+        }
+        
+        .message.bot .message-content {
+            background: white;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        .typing-indicator.active {
+            display: inline-block;
+        }
+        
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        .input-container {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .send-btn {
+            padding: 10px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .send-btn:hover {
+            background: #5a67d8;
+        }
+        
+        .send-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+        
+        .quick-init {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-size: 12px;
+            display: none;
+        }
+        
+        .quick-init.show {
+            display: block;
+        }
+        
+        .sources {
+            font-size: 11px;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+        
+        .sources a {
+            color: #667eea;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Fast TitoBot v3.0</h1>
+            <div class="status" id="status">Ready for initialization</div>
+        </div>
+        
+        <div class="domain-bar">
+            <input type="text" 
+                   id="domainInput" 
+                   class="domain-input" 
+                   placeholder="Enter domain (e.g., example.com)"
+                   value="">
+            <button id="initBtn" class="init-btn" onclick="initBot()">Initialize</button>
+        </div>
+        
+        <div class="chat-container" id="chatContainer">
+            <div class="message bot">
+                <div class="message-content">
+                    Welcome! Enter a domain above to start chatting. Initialization is now instant!
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-container">
+            <input type="text" 
+                   id="chatInput" 
+                   class="chat-input" 
+                   placeholder="Type your message..."
+                   disabled>
+            <button id="sendBtn" class="send-btn" onclick="sendMessage()" disabled>Send</button>
+        </div>
+    </div>
+    
+    <div class="quick-init" id="quickInit"></div>
+    
+    <script>
+        const API_URL = 'http://localhost:8080';
+        let currentDomain = '';
+        let isInitialized = false;
+        let statusCheckInterval = null;
+        
+        // Fast initialization
+        async function initBot() {
+            const domain = document.getElementById('domainInput').value.trim();
+            if (!domain) {
+                alert('Please enter a domain');
+                return;
+            }
+            
+            currentDomain = domain;
+            const btn = document.getElementById('initBtn');
+            btn.disabled = true;
+            btn.textContent = 'Initializing...';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/fast/initialize`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({domain})
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    isInitialized = true;
+                    document.getElementById('status').textContent = 'Connected - Background indexing...';
+                    document.getElementById('chatInput').disabled = false;
+                    document.getElementById('sendBtn').disabled = false;
+                    document.getElementById('chatInput').focus();
+                    
+                    btn.textContent = 'Connected';
+                    btn.style.background = '#48bb78';
+                    
+                    addMessage('bot', `I'm now connected to ${domain}. I'm indexing the site content. Please wait a few seconds for the best results, or ask a question now for partial results.`);
+                    
+                    // Start status checking
+                    startStatusCheck();
+                } else {
+                    alert('Failed to initialize: ' + (data.error || 'Unknown error'));
+                    btn.disabled = false;
+                    btn.textContent = 'Initialize';
+                }
+            } catch (error) {
+                alert('Connection error: ' + error.message);
+                btn.disabled = false;
+                btn.textContent = 'Initialize';
+            }
+        }
+        
+        // Status checking for background crawl
+        function startStatusCheck() {
+            if (statusCheckInterval) clearInterval(statusCheckInterval);
+            
+            statusCheckInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`${API_URL}/api/fast/status/${currentDomain}`);
+                    const data = await response.json();
+                    
+                    if (data.crawl_complete) {
+                        document.getElementById('status').textContent = 
+                            `Ready - ${data.pages_crawled} pages indexed, ${data.total_queries} queries`;
+                        clearInterval(statusCheckInterval);
+                    } else if (data.is_crawling) {
+                        document.getElementById('status').textContent = 
+                            `Indexing... ${data.pages_crawled} pages so far`;
+                    }
+                } catch (error) {
+                    console.error('Status check error:', error);
+                }
+            }, 2000);
+        }
+        
+        // Send message
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const query = input.value.trim();
+            
+            if (!query || !isInitialized) return;
+            
+            addMessage('user', query);
+            input.value = '';
+            
+            // Show typing indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot';
+            typingDiv.innerHTML = `
+                <div class="typing-indicator active">
+                    <span></span><span></span><span></span>
+                </div>
+            `;
+            document.getElementById('chatContainer').appendChild(typingDiv);
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`${API_URL}/api/fast/chat`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        domain: currentDomain,
+                        query: query
+                    })
+                });
+                
+                const data = await response.json();
+                const responseTime = Date.now() - startTime;
+                
+                // Remove typing indicator
+                typingDiv.remove();
+                
+                if (data.not_ready) {
+                    addMessage('bot', data.response, 'indexing');
+                } else if (data.error && typeof data.error === 'string') {
+                    addMessage('bot', data.response || 'An error occurred. Please try again.');
+                } else if (data.response) {
+                    let message = data.response;
+                    
+                    // Add sources if available
+                    if (data.sources && data.sources.length > 0) {
+                        const sourceLinks = data.sources.map(s => 
+                            `<a href="${s.url}" target="_blank">${s.title}</a>`
+                        ).join(', ');
+                        message += `<div class="sources">Sources: ${sourceLinks}</div>`;
+                    }
+                    
+                    // Add performance info
+                    const cached = data.cached ? '(cached)' : '';
+                    const crawlStatus = data.crawl_status === 'in_progress' ? '(indexing)' : '';
+                    message += `<div class="sources">${responseTime}ms ${cached} ${crawlStatus}</div>`;
+                    
+                    addMessage('bot', message);
+                } else {
+                    addMessage('bot', 'No response received. Please try again.');
+                }
+            } catch (error) {
+                typingDiv.remove();
+                addMessage('bot', 'Connection error: ' + error.message);
+            }
+        }
+        
+        // Add message to chat
+        function addMessage(role, content, type) {
+            const container = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            // Add special styling for indexing messages
+            if (type === 'indexing') {
+                messageDiv.innerHTML = `<div class="message-content" style="background: #fff3cd; border-color: #ffc107; color: #856404;">${content}</div>`;
+            } else {
+                messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            }
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // Keyboard shortcuts
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        document.getElementById('domainInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                initBot();
+            }
+        });
+        
+        // Auto-focus on load
+        window.onload = () => {
+            document.getElementById('domainInput').focus();
+        };
+    </script>
+</body>
+</html>

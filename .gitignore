@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Database
+*.db
+*.sqlite3
+chroma_db/
+ai_universal_chroma_db/
+enterprise_chroma_db/
+session_chroma_db/
+
+# Secrets and Keys
+*.key
+*.pem
+*.cert
+enterprise_key.key
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

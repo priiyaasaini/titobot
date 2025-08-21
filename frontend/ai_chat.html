@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Universal Bot - Chat with Any Website Data</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .metrics {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+            color: white;
+        }
+        
+        .metric {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .metric-value {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .metric-label {
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+        
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px 30px;
+            background: #f9fafb;
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.user {
+            text-align: right;
+        }
+        
+        .message.bot {
+            text-align: left;
+        }
+        
+        .message-bubble {
+            display: inline-block;
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+        
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .message.bot .message-bubble {
+            background: white;
+            color: #1f2937;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .message-time {
+            font-size: 0.75em;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+        
+        .sources {
+            margin-top: 10px;
+            font-size: 0.85em;
+        }
+        
+        .source-item {
+            display: inline-block;
+            background: #e5e7eb;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-right: 5px;
+            margin-top: 5px;
+            color: #4b5563;
+        }
+        
+        .input-container {
+            padding: 20px 30px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .domain-select {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 0.9em;
+            background: white;
+            color: #1f2937;
+            cursor: pointer;
+            min-width: 150px;
+        }
+        
+        .domain-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .send-button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .send-button:hover {
+            transform: scale(1.05);
+        }
+        
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .typing-indicator.active {
+            display: block;
+        }
+        
+        .typing-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% {
+                opacity: 0.3;
+                transform: translateY(0);
+            }
+            30% {
+                opacity: 1;
+                transform: translateY(-10px);
+            }
+        }
+        
+        .quick-actions {
+            padding: 10px 30px;
+            background: #f3f4f6;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-action {
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+        
+        .quick-action:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 30px;
+            display: none;
+        }
+        
+        .error-message.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Universal Bot</h1>
+            <p>Powered by Gemini AI & ChromaDB - Understanding Any Website</p>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span id="status-text" style="color: white;">Connected</span>
+            </div>
+            <div class="metrics">
+                <div class="metric">
+                    <span class="metric-value" id="pages-count">0</span>
+                    <span class="metric-label">Pages</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value" id="domains-count">0</span>
+                    <span class="metric-label">Domains</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value" id="queries-count">0</span>
+                    <span class="metric-label">Queries</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="quick-actions">
+            <div class="quick-action" onclick="sendQuickQuery('What is my sick leave balance?')">📋 Sick Leave Balance</div>
+            <div class="quick-action" onclick="sendQuickQuery('How many vacation days do I have?')">🏖️ Vacation Days</div>
+            <div class="quick-action" onclick="sendQuickQuery('What are my gift points?')">🎁 Gift Points</div>
+            <div class="quick-action" onclick="sendQuickQuery('Show all my leave balances')">📊 All Balances</div>
+            <div class="quick-action" onclick="sendQuickQuery('Who is my manager?')">👤 My Manager</div>
+        </div>
+        
+        <div class="chat-container" id="chat-container">
+            <div class="message bot">
+                <div class="message-bubble">
+                    Welcome! I'm your AI Universal Bot. I can understand and answer questions about any website you visit. 
+                    Just browse to any page, and I'll help you extract and understand the information there.
+                </div>
+                <div class="message-time">Just now</div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typing-indicator">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+        </div>
+        
+        <div class="error-message" id="error-message"></div>
+        
+        <div class="input-container">
+            <div class="input-wrapper">
+                <select class="domain-select" id="domain-select">
+                    <option value="">All Domains</option>
+                </select>
+                <input 
+                    type="text" 
+                    class="chat-input" 
+                    id="chat-input" 
+                    placeholder="Ask anything about the websites you've visited..."
+                    onkeypress="handleKeyPress(event)"
+                >
+                <button class="send-button" id="send-button" onclick="sendMessage()">
+                    Send
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8084';
+        let isLoading = false;
+        let metrics = {};
+        
+        // Initialize
+        async function init() {
+            await loadStatus();
+            setInterval(loadStatus, 10000); // Refresh status every 10 seconds
+        }
+        
+        // Load bot status
+        async function loadStatus() {
+            try {
+                const response = await fetch(`${API_URL}/api/ai/status`);
+                if (response.ok) {
+                    const status = await response.json();
+                    
+                    // Update metrics
+                    document.getElementById('pages-count').textContent = status.total_pages || 0;
+                    document.getElementById('domains-count').textContent = status.domains_tracked?.length || 0;
+                    document.getElementById('queries-count').textContent = metrics.total_queries || 0;
+                    
+                    // Update domain selector
+                    updateDomainSelector(status.domains_tracked || []);
+                    
+                    // Update status indicator
+                    document.getElementById('status-text').textContent = 'Connected';
+                    document.querySelector('.status-dot').style.background = '#10b981';
+                } else {
+                    setOfflineStatus();
+                }
+            } catch (error) {
+                setOfflineStatus();
+            }
+        }
+        
+        // Update domain selector
+        function updateDomainSelector(domains) {
+            const select = document.getElementById('domain-select');
+            const currentValue = select.value;
+            
+            // Clear existing options except the first one
+            while (select.options.length > 1) {
+                select.remove(1);
+            }
+            
+            // Add domain options
+            domains.forEach(domain => {
+                const option = document.createElement('option');
+                option.value = domain;
+                option.textContent = domain;
+                select.appendChild(option);
+            });
+            
+            // Restore previous selection if it still exists
+            if (currentValue && domains.includes(currentValue)) {
+                select.value = currentValue;
+            }
+        }
+        
+        // Set offline status
+        function setOfflineStatus() {
+            document.getElementById('status-text').textContent = 'Offline';
+            document.querySelector('.status-dot').style.background = '#ef4444';
+        }
+        
+        // Send message
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message || isLoading) return;
+            
+            // Get selected domain
+            const domainSelect = document.getElementById('domain-select');
+            const domain = domainSelect.value || null;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            
+            // Clear input
+            input.value = '';
+            
+            // Show typing indicator
+            showTyping();
+            isLoading = true;
+            document.getElementById('send-button').disabled = true;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/ai/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: message,
+                        domain: domain
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Update metrics if available
+                    if (data.metrics) {
+                        metrics = data.metrics;
+                        document.getElementById('queries-count').textContent = metrics.total_queries || 0;
+                    }
+                    
+                    // Add bot response
+                    addMessage(data.response, 'bot', data.sources);
+                    
+                    // Clear error
+                    hideError();
+                } else {
+                    const error = await response.json();
+                    showError(error.error || 'Failed to get response');
+                }
+            } catch (error) {
+                showError('Cannot connect to AI bot. Make sure the server is running.');
+            } finally {
+                hideTyping();
+                isLoading = false;
+                document.getElementById('send-button').disabled = false;
+                input.focus();
+            }
+        }
+        
+        // Add message to chat
+        function addMessage(text, sender, sources = null) {
+            const container = document.getElementById('chat-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.textContent = text;
+            messageDiv.appendChild(bubbleDiv);
+            
+            // Add sources if available
+            if (sources && sources.length > 0) {
+                const sourcesDiv = document.createElement('div');
+                sourcesDiv.className = 'sources';
+                sources.forEach(source => {
+                    const sourceSpan = document.createElement('span');
+                    sourceSpan.className = 'source-item';
+                    sourceSpan.textContent = source.domain;
+                    sourcesDiv.appendChild(sourceSpan);
+                });
+                messageDiv.appendChild(sourcesDiv);
+            }
+            
+            // Add timestamp
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            timeDiv.textContent = new Date().toLocaleTimeString();
+            messageDiv.appendChild(timeDiv);
+            
+            container.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // Send quick query
+        function sendQuickQuery(query) {
+            document.getElementById('chat-input').value = query;
+            sendMessage();
+        }
+        
+        // Handle key press
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        // Show typing indicator
+        function showTyping() {
+            document.getElementById('typing-indicator').classList.add('active');
+        }
+        
+        // Hide typing indicator
+        function hideTyping() {
+            document.getElementById('typing-indicator').classList.remove('active');
+        }
+        
+        // Show error
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('active');
+        }
+        
+        // Hide error
+        function hideError() {
+            document.getElementById('error-message').classList.remove('active');
+        }
+        
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>

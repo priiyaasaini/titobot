@@ -1,0 +1,13 @@
+# Minimal requirements for TitoBot
+# Install these core packages first
+
+aiohttp
+aiohttp-cors
+beautifulsoup4
+anthropic
+chromadb
+sentence-transformers
+torch
+transformers
+numpy
+langchain

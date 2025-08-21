@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bot Debug - See All Stored Data</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+        }
+        
+        h1 {
+            color: #569cd6;
+        }
+        
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #2d2d30;
+            border-radius: 5px;
+            border: 1px solid #3e3e42;
+        }
+        
+        .section h2 {
+            color: #4ec9b0;
+            margin-top: 0;
+        }
+        
+        .data-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: #1e1e1e;
+            border-left: 3px solid #569cd6;
+        }
+        
+        .key {
+            color: #9cdcfe;
+            font-weight: bold;
+        }
+        
+        .value {
+            color: #ce9178;
+        }
+        
+        .number {
+            color: #b5cea8;
+        }
+        
+        .refresh-btn {
+            padding: 10px 20px;
+            background: #569cd6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .refresh-btn:hover {
+            background: #4a8ac7;
+        }
+        
+        pre {
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .json {
+            color: #d4d4d4;
+        }
+        
+        .error {
+            color: #f48771;
+            background: #362020;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .success {
+            color: #4ec9b0;
+            background: #1e3a2f;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background: #2d2d30;
+            border: 1px solid #3e3e42;
+            border-radius: 5px 5px 0 0;
+            cursor: pointer;
+            color: #d4d4d4;
+        }
+        
+        .tab.active {
+            background: #1e1e1e;
+            border-bottom: none;
+            color: #569cd6;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Bot Debug Console</h1>
+    
+    <button class="refresh-btn" onclick="loadAllData()">🔄 Refresh All Data</button>
+    <button class="refresh-btn" onclick="clearAllData()" style="background: #f48771;">🗑️ Clear All Data</button>
+    
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('bot')">Bot Storage</div>
+        <div class="tab" onclick="switchTab('extension')">Extension Storage</div>
+        <div class="tab" onclick="switchTab('raw')">Raw JSON</div>
+        <div class="tab" onclick="switchTab('test')">Test Extraction</div>
+    </div>
+    
+    <!-- Bot Storage Tab -->
+    <div id="bot-tab" class="tab-content active">
+        <div class="section">
+            <h2>📊 Bot Server Status</h2>
+            <div id="botStatus"></div>
+        </div>
+        
+        <div class="section">
+            <h2>👤 Employee Data Stored in Bot</h2>
+            <div id="employeeData"></div>
+        </div>
+        
+        <div class="section">
+            <h2>🌐 Active Sessions</h2>
+            <div id="sessions"></div>
+        </div>
+        
+        <div class="section">
+            <h2>📝 Extracted Text Data</h2>
+            <div id="extractedData"></div>
+        </div>
+    </div>
+    
+    <!-- Extension Storage Tab -->
+    <div id="extension-tab" class="tab-content">
+        <div class="section">
+            <h2>🔌 Chrome Extension Storage</h2>
+            <div id="chromeStorage"></div>
+        </div>
+        
+        <div class="section">
+            <h2>🍪 Cookies for Current Domain</h2>
+            <div id="cookies"></div>
+        </div>
+    </div>
+    
+    <!-- Raw JSON Tab -->
+    <div id="raw-tab" class="tab-content">
+        <div class="section">
+            <h2>📄 Raw JSON Data</h2>
+            <pre id="rawJson" class="json"></pre>
+        </div>
+    </div>
+    
+    <!-- Test Extraction Tab -->
+    <div id="test-tab" class="tab-content">
+        <div class="section">
+            <h2>🧪 Test Data Extraction</h2>
+            <p>Enter text to test extraction patterns:</p>
+            <textarea id="testInput" style="width: 100%; height: 100px; background: #1e1e1e; color: #d4d4d4; border: 1px solid #3e3e42;" placeholder="Paste text from your portal here...">
+3 Days
+SICKNESS BALANCE
+Annual Eligibility
+10 Days
+Annual sickness usage from 01-JAN-25 until today
+7 Days</textarea>
+            <br><br>
+            <button class="refresh-btn" onclick="testExtraction()">Test Extraction</button>
+            <div id="testResult"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8083';
+        
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        async function loadAllData() {
+            console.log('Loading all data...');
+            
+            // 1. Get bot status
+            try {
+                const statusResponse = await fetch(`${API_URL}/api/session/status`);
+                const status = await statusResponse.json();
+                
+                document.getElementById('botStatus').innerHTML = `
+                    <div class="data-item">
+                        <span class="key">Status:</span> <span class="value">${status.status || 'Unknown'}</span><br>
+                        <span class="key">Active Sessions:</span> <span class="number">${status.sessions?.length || 0}</span><br>
+                        <span class="key">Data Available For:</span> <span class="value">${status.data_available?.join(', ') || 'None'}</span>
+                    </div>
+                `;
+                
+                // Show sessions
+                if (status.sessions && status.sessions.length > 0) {
+                    let sessionsHtml = '';
+                    status.sessions.forEach(session => {
+                        sessionsHtml += `<div class="data-item"><span class="value">${session}</span></div>`;
+                    });
+                    document.getElementById('sessions').innerHTML = sessionsHtml;
+                } else {
+                    document.getElementById('sessions').innerHTML = '<div class="error">No active sessions</div>';
+                }
+                
+            } catch (error) {
+                document.getElementById('botStatus').innerHTML = `<div class="error">Bot server not running: ${error.message}</div>`;
+            }
+            
+            // 2. Get employee data from bot
+            try {
+                const empResponse = await fetch(`${API_URL}/api/session/employee`);
+                const empData = await empResponse.json();
+                
+                if (empData && Object.keys(empData).length > 0) {
+                    let html = '';
+                    Object.entries(empData).forEach(([domain, data]) => {
+                        html += `
+                            <div class="data-item">
+                                <span class="key">Domain:</span> <span class="value">${domain}</span><br>
+                                <span class="key">Employee Name:</span> <span class="value">${data.employee_name || 'Not found'}</span><br>
+                                <span class="key">Sick Days:</span> <span class="number">${data.sick_days || 0}</span><br>
+                                <span class="key">Vacation Days:</span> <span class="number">${data.vacation_days || 0}</span><br>
+                                <span class="key">Personal Days:</span> <span class="number">${data.personal_days || 0}</span><br>
+                                <span class="key">Last Update:</span> <span class="value">${data.timestamp || 'Never'}</span>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('employeeData').innerHTML = html;
+                    
+                    // Show raw JSON
+                    document.getElementById('rawJson').textContent = JSON.stringify(empData, null, 2);
+                } else {
+                    document.getElementById('employeeData').innerHTML = '<div class="error">No employee data stored</div>';
+                }
+                
+            } catch (error) {
+                document.getElementById('employeeData').innerHTML = `<div class="error">Error loading data: ${error.message}</div>`;
+            }
+            
+            // 3. Get Chrome extension storage (if extension is installed)
+            if (typeof chrome !== 'undefined' && chrome.storage) {
+                chrome.storage.local.get(null, (items) => {
+                    let html = '<h3>All Extension Storage:</h3>';
+                    Object.entries(items).forEach(([key, value]) => {
+                        html += `
+                            <div class="data-item">
+                                <span class="key">${key}:</span><br>
+                                <pre>${JSON.stringify(value, null, 2)}</pre>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('chromeStorage').innerHTML = html;
+                });
+            } else {
+                // Try to get from bot's perspective
+                document.getElementById('chromeStorage').innerHTML = '<div class="error">Extension not accessible from this page</div>';
+            }
+            
+            // Show success message
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.textContent = 'Data refreshed at ' + new Date().toLocaleTimeString();
+            document.body.insertBefore(successDiv, document.body.firstChild.nextSibling);
+            setTimeout(() => successDiv.remove(), 3000);
+        }
+        
+        async function clearAllData() {
+            if (!confirm('Clear all stored data?')) return;
+            
+            // Clear Chrome storage if available
+            if (typeof chrome !== 'undefined' && chrome.storage) {
+                chrome.storage.local.clear(() => {
+                    console.log('Chrome storage cleared');
+                });
+            }
+            
+            alert('Data cleared. Refresh the page to see changes.');
+        }
+        
+        function testExtraction() {
+            const text = document.getElementById('testInput').value;
+            const result = {
+                sickDays: null,
+                vacationDays: null,
+                points: null,
+                numbers: []
+            };
+            
+            // Test sick day extraction
+            if (text.toLowerCase().includes('sick')) {
+                const numbers = text.match(/\d+/g);
+                if (numbers) {
+                    result.sickDays = numbers[0];
+                    result.numbers = numbers;
+                }
+            }
+            
+            // Test for "SICKNESS BALANCE" pattern (Amdocs MIS)
+            if (text.includes('SICKNESS BALANCE')) {
+                const lines = text.split('\n');
+                for (let i = 0; i < lines.length; i++) {
+                    if (lines[i].includes('SICKNESS BALANCE') && i > 0) {
+                        const prevLine = lines[i-1].trim();
+                        const match = prevLine.match(/\d+/);
+                        if (match) {
+                            result.sickDays = match[0];
+                        }
+                    }
+                }
+            }
+            
+            // Show results
+            document.getElementById('testResult').innerHTML = `
+                <div class="success">
+                    <h3>Extraction Results:</h3>
+                    <span class="key">Sick Days Found:</span> <span class="number">${result.sickDays || 'Not found'}</span><br>
+                    <span class="key">All Numbers Found:</span> <span class="value">${result.numbers.join(', ')}</span><br>
+                    <br>
+                    <span class="key">Raw Result:</span><br>
+                    <pre>${JSON.stringify(result, null, 2)}</pre>
+                </div>
+            `;
+        }
+        
+        // Load data on page load
+        window.onload = () => {
+            loadAllData();
+        };
+        
+        // Auto-refresh every 5 seconds
+        setInterval(loadAllData, 5000);
+    </script>
+</body>
+</html>

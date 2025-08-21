@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            width: 350px;
+            padding: 15px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        h2 {
+            margin-top: 0;
+            color: #1e3c72;
+            font-size: 18px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .status.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .session-info {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        
+        .session-info h3 {
+            margin-top: 0;
+            font-size: 14px;
+            color: #495057;
+        }
+        
+        .data-item {
+            margin: 5px 0;
+            padding: 5px;
+            background: white;
+            border-radius: 4px;
+        }
+        
+        .label {
+            font-weight: 600;
+            color: #6c757d;
+        }
+        
+        .value {
+            color: #212529;
+        }
+        
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            background: #1e3c72;
+        }
+        
+        button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+        
+        .extracted-data {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        
+        .no-data {
+            color: #6c757d;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <h2>🔐 Enterprise Portal Assistant</h2>
+    
+    <div id="status" class="status disconnected">
+        Checking connection...
+    </div>
+    
+    <div class="instructions">
+        <strong>How to use:</strong><br>
+        1. Log into your ServiceNow portal<br>
+        2. Navigate to time off or HR pages<br>
+        3. Click "Extract Data" to capture information<br>
+        4. Open the chat interface to ask questions
+    </div>
+    
+    <button id="extractBtn">Extract Current Page Data</button>
+    <button id="openChatBtn">Open Chat Interface</button>
+    <button id="syncBtn">Sync All Sessions</button>
+    
+    <div class="session-info">
+        <h3>Active Sessions</h3>
+        <div id="sessions"></div>
+    </div>
+    
+    <div class="extracted-data">
+        <h3>Latest Extracted Data</h3>
+        <div id="extractedData">
+            <div class="no-data">No data extracted yet</div>
+        </div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test AI Universal Bot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .button {
+            padding: 10px 20px;
+            margin: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .button:hover {
+            background: #45a049;
+        }
+        
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        
+        pre {
+            background: #333;
+            color: #0f0;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        
+        h1 {
+            color: #333;
+        }
+        
+        .info {
+            background: #e3f2fd;
+            padding: 10px;
+            border-left: 4px solid #2196F3;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI Universal Bot Test Page</h1>
+    
+    <div class="info">
+        <strong>Instructions:</strong><br>
+        1. Make sure the AI Universal Bot is running (port 8084)<br>
+        2. Install the browser extension if not already installed<br>
+        3. Visit any website (e.g., Amdocs MIS portal)<br>
+        4. Click the buttons below to test the AI bot
+    </div>
+    
+    <div>
+        <button class="button" onclick="checkStatus()">Check Bot Status</button>
+        <button class="button" onclick="sendTestData()">Send Test Data</button>
+        <button class="button" onclick="testChat()">Test Chat</button>
+        <button class="button" onclick="getMetrics()">Get Metrics</button>
+        <button class="button" onclick="window.open('frontend/ai_chat.html', '_blank')">Open Chat Interface</button>
+    </div>
+    
+    <div id="status" class="status"></div>
+    
+    <script>
+        const API_URL = 'http://localhost:8084';
+        
+        async function checkStatus() {
+            try {
+                const response = await fetch(`${API_URL}/api/ai/status`);
+                const data = await response.json();
+                
+                document.getElementById('status').innerHTML = `
+                    <div class="success">✓ Bot is Online!</div>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('status').innerHTML = `
+                    <div class="error">✗ Bot is Offline</div>
+                    <p>Error: ${error.message}</p>
+                    <p>Make sure the AI Universal Bot is running on port 8084</p>
+                `;
+            }
+        }
+        
+        async function sendTestData() {
+            const testData = {
+                url: 'https://test.amdocs.com/mis',
+                domain: 'test.amdocs.com',
+                pageTitle: 'Test Employee Portal',
+                leaveData: {
+                    sickDays: '3',
+                    vacationDays: '15',
+                    personalDays: '2'
+                },
+                pointsData: {
+                    balance: '5000'
+                },
+                extractedText: [
+                    { text: 'Employee Name: John Doe', keywords: ['employee', 'name'] },
+                    { text: 'Department: Engineering', keywords: ['department'] },
+                    { text: 'Manager: Jane Smith', keywords: ['manager'] },
+                    { text: 'Sick Leave Balance: 3 days', keywords: ['sick', 'leave', 'balance'] }
+                ],
+                tables: [
+                    {
+                        headers: ['Leave Type', 'Balance', 'Used', 'Available'],
+                        rows: [
+                            ['Sick', '10', '7', '3'],
+                            ['Vacation', '20', '5', '15'],
+                            ['Personal', '5', '3', '2']
+                        ]
+                    }
+                ]
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/api/ai/webpage`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('status').innerHTML = `
+                    <div class="success">✓ Test Data Sent Successfully!</div>
+                    <h3>AI Summary:</h3>
+                    <p>${result.summary}</p>
+                    <h3>Extracted Data:</h3>
+                    <pre>${JSON.stringify(result.extracted, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('status').innerHTML = `
+                    <div class="error">✗ Failed to Send Data</div>
+                    <p>Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function testChat() {
+            const query = prompt('Enter your question:', 'What is my sick leave balance?');
+            if (!query) return;
+            
+            try {
+                const response = await fetch(`${API_URL}/api/ai/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        domain: null // Search all domains
+                    })
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('status').innerHTML = `
+                    <div class="success">✓ Chat Response Received!</div>
+                    <h3>Question:</h3>
+                    <p>${query}</p>
+                    <h3>AI Response:</h3>
+                    <p>${result.response}</p>
+                    <h3>Response Time:</h3>
+                    <p>${result.response_time?.toFixed(2) || 'N/A'} seconds</p>
+                `;
+            } catch (error) {
+                document.getElementById('status').innerHTML = `
+                    <div class="error">✗ Chat Failed</div>
+                    <p>Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        async function getMetrics() {
+            try {
+                const response = await fetch(`${API_URL}/api/ai/metrics`);
+                const data = await response.json();
+                
+                document.getElementById('status').innerHTML = `
+                    <div class="success">✓ Metrics Retrieved!</div>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                document.getElementById('status').innerHTML = `
+                    <div class="error">✗ Failed to Get Metrics</div>
+                    <p>Error: ${error.message}</p>
+                `;
+            }
+        }
+        
+        // Check status on load
+        window.onload = checkStatus;
+    </script>
+</body>
+</html>

@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Portal Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .security-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        .main-content {
+            display: flex;
+            height: 70vh;
+        }
+        
+        /* Login Panel */
+        .login-panel {
+            width: 350px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+        }
+        
+        .login-panel.hidden {
+            display: none;
+        }
+        
+        .login-form h2 {
+            margin-bottom: 20px;
+            color: #1e3c72;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #495057;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+        
+        .auth-method {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .auth-method button {
+            flex: 1;
+            padding: 8px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .auth-method button.active {
+            background: #2a5298;
+            color: white;
+            border-color: #2a5298;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .login-btn:hover {
+            background: #1e3c72;
+        }
+        
+        .login-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+        
+        /* Employee Data Panel */
+        .data-panel {
+            width: 350px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            display: none;
+        }
+        
+        .data-panel.active {
+            display: block;
+        }
+        
+        .employee-info {
+            margin-bottom: 25px;
+        }
+        
+        .employee-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+        
+        .employee-dept {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .time-off-cards {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .time-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #2a5298;
+        }
+        
+        .time-card-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        .time-card-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        
+        .time-card-unit {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .holiday-info {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .holiday-label {
+            font-size: 12px;
+            color: #2a5298;
+            margin-bottom: 5px;
+        }
+        
+        .holiday-name {
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        
+        .recent-requests {
+            margin-top: 25px;
+        }
+        
+        .recent-requests h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #1e3c72;
+        }
+        
+        .request-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+        
+        .request-type {
+            font-weight: 600;
+            color: #2a5298;
+        }
+        
+        .request-dates {
+            color: #6c757d;
+            font-size: 12px;
+        }
+        
+        /* Chat Panel */
+        .chat-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #ffffff;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .message.bot .message-content {
+            background: #f1f3f5;
+            color: #212529;
+        }
+        
+        .message.user .message-content {
+            background: #2a5298;
+            color: white;
+        }
+        
+        .chat-input-container {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+        
+        .send-btn {
+            padding: 12px 25px;
+            background: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .send-btn:hover {
+            background: #1e3c72;
+        }
+        
+        .send-btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-indicator.authenticated {
+            background: #28a745;
+        }
+        
+        .status-indicator.not-authenticated {
+            background: #dc3545;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #2a5298;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <span class="status-indicator not-authenticated" id="statusIndicator"></span>
+                Enterprise Portal Assistant
+            </h1>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <span class="security-badge">🔒 Secure Connection</span>
+                <button class="logout-btn" id="logoutBtn" style="display: none;">Logout</button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <!-- Login Panel -->
+            <div class="login-panel" id="loginPanel">
+                <div class="login-form">
+                    <h2>Authenticate</h2>
+                    
+                    <div id="loginMessage"></div>
+                    
+                    <div class="form-group">
+                        <label>Portal Domain</label>
+                        <input type="text" id="domainInput" placeholder="e.g., amdocsprodmain.service-now.com" value="amdocsprodmain.service-now.com/one_portal">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="usernameInput" placeholder="Enter your username">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="passwordInput" placeholder="Enter your password">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Authentication Method</label>
+                        <div class="auth-method">
+                            <button class="active" data-method="auto">Auto</button>
+                            <button data-method="api">API</button>
+                            <button data-method="browser">Browser</button>
+                        </div>
+                    </div>
+                    
+                    <button class="login-btn" id="loginBtn" onclick="authenticate()">Authenticate</button>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px;">
+                        <p style="font-size: 12px; color: #856404;">
+                            <strong>Security Note:</strong> Your credentials are encrypted and stored locally. We use official APIs when available or secure browser automation as fallback.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Employee Data Panel -->
+            <div class="data-panel" id="dataPanel">
+                <div class="employee-info">
+                    <div class="employee-name" id="employeeName">Loading...</div>
+                    <div class="employee-dept" id="employeeDept">Department</div>
+                </div>
+                
+                <div class="time-off-cards">
+                    <div class="time-card">
+                        <div class="time-card-label">Vacation Days</div>
+                        <div>
+                            <span class="time-card-value" id="vacationDays">--</span>
+                            <span class="time-card-unit">days</span>
+                        </div>
+                    </div>
+                    
+                    <div class="time-card">
+                        <div class="time-card-label">Sick Days</div>
+                        <div>
+                            <span class="time-card-value" id="sickDays">--</span>
+                            <span class="time-card-unit">days</span>
+                        </div>
+                    </div>
+                    
+                    <div class="time-card">
+                        <div class="time-card-label">Personal Days</div>
+                        <div>
+                            <span class="time-card-value" id="personalDays">--</span>
+                            <span class="time-card-unit">days</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="holiday-info">
+                    <div class="holiday-label">Next Company Holiday</div>
+                    <div class="holiday-name" id="nextHoliday">Loading...</div>
+                </div>
+                
+                <div class="recent-requests">
+                    <h3>Recent Requests</h3>
+                    <div id="recentRequests"></div>
+                </div>
+            </div>
+            
+            <!-- Chat Panel -->
+            <div class="chat-panel">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot">
+                        <div class="message-content">
+                            Welcome to the Enterprise Portal Assistant! Please authenticate to access your employee information and ask questions about your benefits, time off, and more.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Ask about your time off, benefits, policies..." disabled>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8082';
+        let currentDomain = '';
+        let isAuthenticated = false;
+        let selectedMethod = 'auto';
+        
+        // Auth method selection
+        document.querySelectorAll('.auth-method button').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.auth-method button').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                selectedMethod = e.target.dataset.method;
+            });
+        });
+        
+        async function authenticate() {
+            const domain = document.getElementById('domainInput').value.trim();
+            const username = document.getElementById('usernameInput').value.trim();
+            const password = document.getElementById('passwordInput').value.trim();
+            
+            if (!domain || !username || !password) {
+                showMessage('loginMessage', 'Please fill in all fields', 'error');
+                return;
+            }
+            
+            currentDomain = domain;
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Authenticating...';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/enterprise/authenticate`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        domain,
+                        username,
+                        password,
+                        method: selectedMethod
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    isAuthenticated = true;
+                    showMessage('loginMessage', 'Authentication successful!', 'success');
+                    
+                    // Update UI
+                    document.getElementById('statusIndicator').classList.remove('not-authenticated');
+                    document.getElementById('statusIndicator').classList.add('authenticated');
+                    document.getElementById('logoutBtn').style.display = 'block';
+                    
+                    // Load employee data
+                    await loadEmployeeData();
+                    
+                    // Switch panels
+                    document.getElementById('loginPanel').classList.add('hidden');
+                    document.getElementById('dataPanel').classList.add('active');
+                    
+                    // Enable chat
+                    document.getElementById('chatInput').disabled = false;
+                    document.getElementById('sendBtn').disabled = false;
+                    
+                    addMessage('bot', `Authentication successful via ${data.method}! I can now access your employee information. Feel free to ask me about your time off balance, recent requests, company holidays, or any HR-related questions.`);
+                    
+                } else {
+                    showMessage('loginMessage', data.error || 'Authentication failed', 'error');
+                }
+                
+            } catch (error) {
+                showMessage('loginMessage', 'Connection error: ' + error.message, 'error');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Authenticate';
+            }
+        }
+        
+        async function loadEmployeeData() {
+            try {
+                const response = await fetch(`${API_URL}/api/enterprise/data/${encodeURIComponent(currentDomain)}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    const data = result.data;
+                    
+                    // Update UI with employee data
+                    document.getElementById('employeeName').textContent = data.name || 'Employee';
+                    document.getElementById('employeeDept').textContent = data.department || 'Department';
+                    document.getElementById('vacationDays').textContent = data.vacation_days || '0';
+                    document.getElementById('sickDays').textContent = data.sick_days || '0';
+                    document.getElementById('personalDays').textContent = data.personal_days || '0';
+                    document.getElementById('nextHoliday').textContent = data.next_holiday || 'No upcoming holidays';
+                    
+                    // Display recent requests
+                    const requestsDiv = document.getElementById('recentRequests');
+                    requestsDiv.innerHTML = '';
+                    
+                    if (data.recent_requests && data.recent_requests.length > 0) {
+                        data.recent_requests.forEach(req => {
+                            const item = document.createElement('div');
+                            item.className = 'request-item';
+                            item.innerHTML = `
+                                <div class="request-type">${req.type || 'Time Off'}</div>
+                                <div class="request-dates">${req.start_date} to ${req.end_date}</div>
+                            `;
+                            requestsDiv.appendChild(item);
+                        });
+                    } else {
+                        requestsDiv.innerHTML = '<div class="request-item">No recent requests</div>';
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error loading employee data:', error);
+            }
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const query = input.value.trim();
+            
+            if (!query || !isAuthenticated) return;
+            
+            addMessage('user', query);
+            input.value = '';
+            
+            // Show loading
+            const loadingId = 'loading-' + Date.now();
+            addMessage('bot', '<div class="loading"><div class="loading-spinner"></div></div>', loadingId);
+            
+            try {
+                const response = await fetch(`${API_URL}/api/enterprise/chat`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        domain: currentDomain,
+                        query: query
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Remove loading message
+                document.getElementById(loadingId).remove();
+                
+                if (data.response) {
+                    addMessage('bot', data.response);
+                } else {
+                    addMessage('bot', 'Sorry, I encountered an error. Please try again.');
+                }
+                
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                addMessage('bot', 'Connection error. Please try again.');
+            }
+        }
+        
+        function addMessage(role, content, id) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            if (id) messageDiv.id = id;
+            messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.className = type === 'error' ? 'error-message' : 'success-message';
+            element.textContent = message;
+            
+            setTimeout(() => {
+                element.textContent = '';
+                element.className = '';
+            }, 5000);
+        }
+        
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            if (currentDomain) {
+                await fetch(`${API_URL}/api/enterprise/logout/${encodeURIComponent(currentDomain)}`, {
+                    method: 'POST'
+                });
+            }
+            
+            // Reset UI
+            isAuthenticated = false;
+            currentDomain = '';
+            document.getElementById('statusIndicator').classList.add('not-authenticated');
+            document.getElementById('statusIndicator').classList.remove('authenticated');
+            document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('loginPanel').classList.remove('hidden');
+            document.getElementById('dataPanel').classList.remove('active');
+            document.getElementById('chatInput').disabled = true;
+            document.getElementById('sendBtn').disabled = true;
+            
+            // Clear sensitive data
+            document.getElementById('passwordInput').value = '';
+            
+            addMessage('bot', 'You have been logged out successfully.');
+        });
+        
+        // Enter key to send message
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Enter key to login
+        document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                authenticate();
+            }
+        });
+    </script>
+</body>
+</html>
